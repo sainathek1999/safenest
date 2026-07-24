@@ -11,6 +11,7 @@ from api.models import (
     IncidentBreakdown,
     IncidentRecord,
     MonthlyCount,
+    NearbyResult,
     DISCLAIMER,
 )
 
@@ -51,6 +52,57 @@ def search_communities(
             score=r.score,
             grade=r.grade,
             incident_count=r.incident_count,
+        )
+        for r in rows
+    ]
+
+
+@router.get("/near", response_model=list[NearbyResult])
+def near_communities(
+    lat: float = Query(..., ge=30.2, le=30.7),
+    lon: float = Query(..., ge=-84.7, le=-84.1),
+    radius_m: int = Query(3000, ge=500, le=10000),
+    limit: int = Query(10, le=30),
+    db: Session = Depends(get_db),
+):
+    rows = db.execute(
+        text("""
+            SELECT
+                c.id, c.name, c.kind,
+                ST_Y(c.center::geometry) AS lat,
+                ST_X(c.center::geometry) AS lon,
+                ST_Distance(c.center::geography, ST_MakePoint(:lon, :lat)::geography) AS distance_m,
+                cs.score, cs.grade, cs.incident_count
+            FROM communities c
+            LEFT JOIN LATERAL (
+                SELECT score, grade, incident_count
+                FROM community_scores
+                WHERE community_id = c.id
+                ORDER BY computed_at DESC
+                LIMIT 1
+            ) cs ON true
+            WHERE ST_DWithin(
+                c.center::geography,
+                ST_MakePoint(:lon, :lat)::geography,
+                :radius_m
+            )
+            ORDER BY distance_m
+            LIMIT :limit
+        """),
+        {"lat": lat, "lon": lon, "radius_m": radius_m, "limit": limit},
+    ).fetchall()
+
+    return [
+        NearbyResult(
+            id=r.id,
+            name=r.name,
+            kind=r.kind,
+            lat=r.lat,
+            lon=r.lon,
+            score=r.score,
+            grade=r.grade,
+            incident_count=r.incident_count,
+            distance_m=round(r.distance_m),
         )
         for r in rows
     ]

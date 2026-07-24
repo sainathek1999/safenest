@@ -1,15 +1,16 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { searchCommunities } from '../api';
+import { searchCommunities, geocodeAddress, getNearbyCommunities } from '../api';
 import { gradeColor } from '../gradeColor';
 import './SearchBar.css';
 
-export default function SearchBar({ onSelect }) {
+export default function SearchBar({ onSelect, onAddressSearch }) {
+  const [mode, setMode] = useState('community'); // 'community' | 'address'
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [open, setOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
-  const inputRef = useRef(null);
-  const listRef = useRef(null);
+  const [geocoding, setGeocoding] = useState(false);
+  const [geoError, setGeoError] = useState(null);
   const timerId = useRef(null);
 
   const doSearch = useCallback((q) => {
@@ -22,25 +23,43 @@ export default function SearchBar({ onSelect }) {
   }, []);
 
   useEffect(() => {
+    if (mode !== 'community') return;
     clearTimeout(timerId.current);
     timerId.current = setTimeout(() => doSearch(query), 200);
     return () => clearTimeout(timerId.current);
-  }, [query, doSearch]);
+  }, [query, mode, doSearch]);
+
+  useEffect(() => {
+    setQuery('');
+    setResults([]);
+    setOpen(false);
+    setGeoError(null);
+  }, [mode]);
+
+  async function handleAddressSearch(e) {
+    e.preventDefault();
+    if (!query.trim()) return;
+    setGeocoding(true);
+    setGeoError(null);
+    try {
+      const loc = await geocodeAddress(query);
+      if (!loc) { setGeoError('Address not found in Tallahassee area.'); return; }
+      const nearby = await getNearbyCommunities(parseFloat(loc.lat), parseFloat(loc.lon));
+      onAddressSearch({ lat: parseFloat(loc.lat), lon: parseFloat(loc.lon), results: nearby });
+      setOpen(false);
+    } catch {
+      setGeoError('Search failed. Try again.');
+    } finally {
+      setGeocoding(false);
+    }
+  }
 
   function handleKeyDown(e) {
-    if (!open) return;
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setActiveIdx(i => Math.min(i + 1, results.length - 1));
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setActiveIdx(i => Math.max(i - 1, -1));
-    } else if (e.key === 'Enter' && activeIdx >= 0) {
-      e.preventDefault();
-      pick(results[activeIdx]);
-    } else if (e.key === 'Escape') {
-      setOpen(false);
-    }
+    if (!open || mode !== 'community') return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActiveIdx(i => Math.min(i + 1, results.length - 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActiveIdx(i => Math.max(i - 1, -1)); }
+    else if (e.key === 'Enter' && activeIdx >= 0) { e.preventDefault(); pick(results[activeIdx]); }
+    else if (e.key === 'Escape') setOpen(false);
   }
 
   function pick(community) {
@@ -51,29 +70,68 @@ export default function SearchBar({ onSelect }) {
 
   return (
     <div className="search-wrap" role="search">
-      <label htmlFor="community-search" className="sr-only">Search communities</label>
-      <input
-        id="community-search"
-        ref={inputRef}
-        className="search-input"
-        type="search"
-        placeholder="Search apartments or neighborhoods…"
-        value={query}
-        autoComplete="off"
-        aria-autocomplete="list"
-        aria-expanded={open}
-        aria-controls="search-listbox"
-        aria-activedescendant={activeIdx >= 0 ? `search-opt-${activeIdx}` : undefined}
-        onChange={e => setQuery(e.target.value)}
-        onKeyDown={handleKeyDown}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
-        onFocus={() => results.length > 0 && setOpen(true)}
-      />
+      <div className="mode-toggle" role="group" aria-label="Search mode">
+        <button
+          className={`mode-btn${mode === 'community' ? ' active' : ''}`}
+          onClick={() => setMode('community')}
+          aria-pressed={mode === 'community'}
+        >
+          Community
+        </button>
+        <button
+          className={`mode-btn${mode === 'address' ? ' active' : ''}`}
+          onClick={() => setMode('address')}
+          aria-pressed={mode === 'address'}
+        >
+          Near address
+        </button>
+      </div>
 
-      {open && (
+      <div className="search-input-row">
+        {mode === 'community' ? (
+          <>
+            <label htmlFor="community-search" className="sr-only">Search communities</label>
+            <input
+              id="community-search"
+              className="search-input"
+              type="search"
+              placeholder="Search apartments or neighborhoods…"
+              value={query}
+              autoComplete="off"
+              aria-autocomplete="list"
+              aria-expanded={open}
+              aria-controls="search-listbox"
+              aria-activedescendant={activeIdx >= 0 ? `search-opt-${activeIdx}` : undefined}
+              onChange={e => setQuery(e.target.value)}
+              onKeyDown={handleKeyDown}
+              onBlur={() => setTimeout(() => setOpen(false), 150)}
+              onFocus={() => results.length > 0 && setOpen(true)}
+            />
+          </>
+        ) : (
+          <form className="address-form" onSubmit={handleAddressSearch} role="search">
+            <label htmlFor="address-search" className="sr-only">Search by address</label>
+            <input
+              id="address-search"
+              className="search-input"
+              type="search"
+              placeholder="Enter an address in Tallahassee…"
+              value={query}
+              autoComplete="off"
+              onChange={e => setQuery(e.target.value)}
+            />
+            <button className="address-go-btn" type="submit" disabled={geocoding} aria-label="Search">
+              {geocoding ? '…' : '→'}
+            </button>
+          </form>
+        )}
+      </div>
+
+      {geoError && <p className="geo-error" role="alert">{geoError}</p>}
+
+      {open && mode === 'community' && (
         <ul
           id="search-listbox"
-          ref={listRef}
           className="search-dropdown"
           role="listbox"
           aria-label="Community suggestions"
@@ -91,9 +149,7 @@ export default function SearchBar({ onSelect }) {
               <span className="opt-meta">
                 <span className="opt-kind">{r.kind}</span>
                 {r.grade && (
-                  <span className="opt-grade" style={{ color: gradeColor(r.grade) }}>
-                    {r.grade}
-                  </span>
+                  <span className="opt-grade" style={{ color: gradeColor(r.grade) }}>{r.grade}</span>
                 )}
               </span>
             </li>

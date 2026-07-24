@@ -1,27 +1,48 @@
 import { useEffect, useState } from 'react';
-import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, CircleMarker, Marker, Popup, useMap } from 'react-leaflet';
+import L from 'leaflet';
 import { getMapCommunities } from '../api';
 import { gradeColor } from '../gradeColor';
 import './MapView.css';
 
 const TALLAHASSEE_CENTER = [30.4518, -84.2807];
 
-function FlyTo({ communityId, communities }) {
+const PIN_ICON = L.divIcon({
+  className: '',
+  html: '<div style="width:14px;height:14px;background:#7c3aed;border:3px solid white;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.3)"></div>',
+  iconSize: [14, 14],
+  iconAnchor: [7, 7],
+});
+
+function FlyTo({ target, communities, selectedId }) {
   const map = useMap();
+
   useEffect(() => {
-    if (!communityId || !communities.length) return;
-    const c = communities.find(x => x.id === communityId);
+    if (target) {
+      map.flyTo([target.lat, target.lon], 14, { duration: 1 });
+    }
+  }, [target, map]);
+
+  useEffect(() => {
+    if (!selectedId || !communities.length || target) return;
+    const c = communities.find(x => x.id === selectedId);
     if (c) map.flyTo([c.lat, c.lon], 15, { duration: 1 });
-  }, [communityId, communities, map]);
+  }, [selectedId, communities, target, map]);
+
   return null;
 }
 
-export default function MapView({ selectedId, compareId, onSelect }) {
+export default function MapView({ selectedId, compareId, onSelect, filters, addressPin }) {
   const [communities, setCommunities] = useState([]);
 
   useEffect(() => {
     getMapCommunities().then(setCommunities).catch(() => {});
   }, []);
+
+  const visible = communities.filter(c =>
+    (!filters || filters.grades.includes(c.grade ?? 'F')) &&
+    (!filters || filters.kinds.includes(c.kind))
+  );
 
   return (
     <MapContainer
@@ -34,9 +55,15 @@ export default function MapView({ selectedId, compareId, onSelect }) {
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <FlyTo communityId={selectedId} communities={communities} />
+      <FlyTo target={addressPin} communities={communities} selectedId={selectedId} />
 
-      {communities.map(c => {
+      {addressPin && (
+        <Marker position={[addressPin.lat, addressPin.lon]} icon={PIN_ICON}>
+          <Popup>Searched address</Popup>
+        </Marker>
+      )}
+
+      {visible.map(c => {
         const color = gradeColor(c.grade);
         const isSelected = c.id === selectedId;
         const isCompare = c.id === compareId;
@@ -60,10 +87,7 @@ export default function MapView({ selectedId, compareId, onSelect }) {
               Grade: <span style={{ color, fontWeight: 700 }}>{c.grade ?? '–'}</span>
               {c.score != null && ` (${c.score.toFixed(0)})`}
               <br />
-              <button
-                style={{ marginTop: 6, fontSize: 12, cursor: 'pointer' }}
-                onClick={() => onSelect(c.id)}
-              >
+              <button style={{ marginTop: 6, fontSize: 12, cursor: 'pointer' }} onClick={() => onSelect(c.id)}>
                 View details
               </button>
             </Popup>

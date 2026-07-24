@@ -30,6 +30,23 @@ export async function getReviews(id) {
   return r.json();
 }
 
+export async function getNearbyCommunities(lat, lon, radius_m = 3000) {
+  const r = await fetch(`${BASE}/communities/near?lat=${lat}&lon=${lon}&radius_m=${radius_m}`);
+  if (!r.ok) throw new Error('Nearby search failed');
+  return r.json();
+}
+
+export async function geocodeAddress(query) {
+  const bbox = '-84.7,30.2,-84.1,30.7';
+  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&countrycodes=us&limit=1&format=json&bounded=1&viewbox=${bbox}`;
+  const r = await fetch(url, {
+    headers: { 'User-Agent': 'SafeNest-Tallahassee/1.0 (sainathek1999@gmail.com)' },
+  });
+  if (!r.ok) throw new Error('Geocode failed');
+  const data = await r.json();
+  return data[0] ?? null;
+}
+
 export async function postReview(id, payload) {
   const r = await fetch(`${BASE}/communities/${id}/reviews`, {
     method: 'POST',

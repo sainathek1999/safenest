@@ -69,3 +69,15 @@ class MapCommunity(BaseModel):
     incident_count: Optional[int]
     violent_count: Optional[int]
     disclaimer: str = DISCLAIMER
+
+
+class NearbyResult(BaseModel):
+    id: int
+    name: str
+    kind: str
+    lat: float
+    lon: float
+    score: Optional[float]
+    grade: Optional[str]
+    incident_count: Optional[int]
+    distance_m: float
