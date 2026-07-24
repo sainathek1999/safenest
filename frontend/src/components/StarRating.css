@@ -1,0 +1,23 @@
+.star-display { letter-spacing: 1px; }
+.star-on  { color: #f59e0b; }
+.star-off { color: #d1d5db; }
+
+.star-input {
+  border: none;
+  padding: 0;
+  display: flex;
+  gap: 4px;
+}
+
+.star-label {
+  font-size: 24px;
+  color: #d1d5db;
+  cursor: pointer;
+  transition: color 0.1s;
+  line-height: 1;
+}
+
+.star-label.active,
+.star-label:hover {
+  color: #f59e0b;
+}
