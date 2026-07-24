@@ -80,6 +80,19 @@
 .rp-opt-name { font-size: 13px; font-weight: 500; color: var(--ink); }
 .rp-opt-grade { font-size: 14px; font-weight: 800; }
 
+.rp-nav-map {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--dim);
+  text-decoration: none;
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+  transition: color 0.1s, border-color 0.1s;
+}
+.rp-nav-map:hover { color: var(--ink); border-color: var(--ink); text-decoration: none; }
+
 /* ── Loading / Error ── */
 .rp-loading, .rp-error {
   padding: 60px 24px;
@@ -137,6 +150,53 @@
   color: var(--ink);
   line-height: 1.1;
   margin-bottom: 20px;
+}
+
+.rp-rank {
+  font-size: 12px;
+  color: var(--dim);
+  margin-bottom: 12px;
+}
+
+.rp-rank strong {
+  color: var(--ink);
+  font-family: var(--mono);
+}
+
+/* ── Incidents table ── */
+.incidents-table-wrap { overflow-x: auto; }
+
+.incidents-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.incidents-table th {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--dim);
+  text-align: left;
+  padding: 0 8px 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.incidents-table td {
+  padding: 7px 8px 7px 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+.incidents-table tr:last-child td { border-bottom: none; }
+
+.incidents-more {
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 10px;
+  text-align: center;
 }
 
 /* ── Gauge ── */

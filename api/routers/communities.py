@@ -112,21 +112,24 @@ def near_communities(
 def get_community(community_id: int, db: Session = Depends(get_db)):
     community = db.execute(
         text("""
+            WITH latest_scores AS (
+                SELECT DISTINCT ON (community_id)
+                    community_id, score, grade, window_days, computed_at,
+                    violent_count, property_count, qol_count, incident_count,
+                    RANK() OVER (ORDER BY score DESC NULLS LAST) AS rank,
+                    COUNT(*) OVER () AS total_communities
+                FROM community_scores
+                ORDER BY community_id, computed_at DESC
+            )
             SELECT
                 c.id, c.name, c.kind, c.radius_m, c.population_est,
                 ST_Y(c.center::geometry) AS lat,
                 ST_X(c.center::geometry) AS lon,
-                cs.score, cs.grade, cs.window_days, cs.computed_at,
-                cs.violent_count, cs.property_count, cs.qol_count, cs.incident_count
+                ls.score, ls.grade, ls.window_days, ls.computed_at,
+                ls.violent_count, ls.property_count, ls.qol_count, ls.incident_count,
+                ls.rank, ls.total_communities
             FROM communities c
-            LEFT JOIN LATERAL (
-                SELECT score, grade, window_days, computed_at,
-                       violent_count, property_count, qol_count, incident_count
-                FROM community_scores
-                WHERE community_id = c.id
-                ORDER BY computed_at DESC
-                LIMIT 1
-            ) cs ON true
+            LEFT JOIN latest_scores ls ON ls.community_id = c.id
             WHERE c.id = :id
         """),
         {"id": community_id},
@@ -174,6 +177,8 @@ def get_community(community_id: int, db: Session = Depends(get_db)):
         kind=community.kind,
         score=community.score,
         grade=community.grade,
+        rank=community.rank,
+        total_communities=community.total_communities,
         window_days=community.window_days,
         computed_at=community.computed_at,
         breakdown=IncidentBreakdown(

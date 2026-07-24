@@ -38,6 +38,8 @@ class CommunityProfile(BaseModel):
     kind: str
     score: Optional[float]
     grade: Optional[str]
+    rank: Optional[int]
+    total_communities: Optional[int]
     window_days: Optional[int]
     computed_at: Optional[datetime]
     breakdown: IncidentBreakdown

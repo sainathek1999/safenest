@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { getCommunity, getNearbyCommunities, searchCommunities } from '../api'
+import { getCommunity, getNearbyCommunities, searchCommunities, getCommunityIncidents } from '../api'
 import { gradeColor } from '../gradeColor'
 import MiniMap from '../components/MiniMap'
 import BreakdownChart from '../components/BreakdownChart'
@@ -123,6 +123,7 @@ export default function ReportPage() {
   const { id } = useParams()
   const [data, setData] = useState(null)
   const [nearby, setNearby] = useState([])
+  const [incidents, setIncidents] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -131,17 +132,19 @@ export default function ReportPage() {
     setError(null)
     setData(null)
     setNearby([])
-    getCommunity(Number(id))
+    setIncidents([])
+    const numId = Number(id)
+    getCommunity(numId)
       .then(d => {
         setData(d)
         setLoading(false)
-        return getNearbyCommunities(d.lat, d.lon, 4000)
+        return Promise.all([
+          getNearbyCommunities(d.lat, d.lon, 4000),
+          getCommunityIncidents(numId, 90),
+        ])
       })
-      .then(setNearby)
-      .catch(e => {
-        setError('Community not found.')
-        setLoading(false)
-      })
+      .then(([nb, inc]) => { setNearby(nb); setIncidents(inc) })
+      .catch(() => { setError('Community not found.'); setLoading(false) })
   }, [id])
 
   if (loading) return (
@@ -174,6 +177,11 @@ export default function ReportPage() {
                 {data.window_days && <span className="rp-window mono">{data.window_days}-day window</span>}
               </div>
               <h1 className="rp-name">{data.name}</h1>
+              {data.rank && (
+                <p className="rp-rank mono">
+                  Ranked <strong>#{data.rank}</strong> of {data.total_communities} communities
+                </p>
+              )}
               <ScoreGauge score={data.score} grade={data.grade} />
             </div>
             {data.lat && data.lon && (
@@ -214,6 +222,38 @@ export default function ReportPage() {
             <NearbyComparison results={nearby} currentId={Number(id)} />
           )}
 
+          {/* ── Recent incidents ── */}
+          {incidents.length > 0 && (
+            <section className="rp-card" aria-labelledby="incidents-h">
+              <h2 id="incidents-h" className="report-section-label">Recent incidents — last 90 days</h2>
+              <div className="incidents-table-wrap">
+                <table className="incidents-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Type</th>
+                      <th>Severity</th>
+                      <th>Zone</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {incidents.slice(0, 25).map(i => (
+                      <tr key={i.id}>
+                        <td className="mono">{new Date(i.occurred_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
+                        <td>{i.type_trans ?? '—'}</td>
+                        <td><SeverityBadge s={i.severity_class} /></td>
+                        <td className="mono">{i.zone ?? '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {incidents.length > 25 && (
+                  <p className="incidents-more mono">+{incidents.length - 25} more incidents in this period</p>
+                )}
+              </div>
+            </section>
+          )}
+
           {/* ── Reviews ── */}
           <section className="rp-card" aria-labelledby="reviews-h">
             <h2 id="reviews-h" className="report-section-label">Reviews</h2>
@@ -234,8 +274,15 @@ function ReportNav() {
     <nav className="rp-nav" aria-label="Site navigation">
       <Link to="/" className="rp-nav-brand">SafeNest</Link>
       <InlineSearch />
+      <Link to="/map" className="rp-nav-map mono">Map</Link>
     </nav>
   )
+}
+
+function SeverityBadge({ s }) {
+  const map = { violent: ['#DC2626', 'Violent'], property: ['#EA580C', 'Property'], qol: ['#D97706', 'QoL'] }
+  const [color, label] = map[s] ?? ['#94A3B8', s ?? '—']
+  return <span style={{ color, fontFamily: 'var(--mono)', fontSize: 11, fontWeight: 500 }}>{label}</span>
 }
 
 function StatPill({ label, value, color }) {

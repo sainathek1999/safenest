@@ -114,6 +114,16 @@
 .opt-grade { font-size: 18px; font-weight: 800; }
 .opt-score { font-size: 12px; color: var(--dim); }
 
+.home-map-link {
+  font-size: 12px;
+  color: var(--dim);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 1px;
+  transition: color 0.1s, border-color 0.1s;
+}
+.home-map-link:hover { color: var(--ink); border-color: var(--ink); text-decoration: none; }
+
 .home-hint {
   font-size: 10px;
   color: var(--dim);

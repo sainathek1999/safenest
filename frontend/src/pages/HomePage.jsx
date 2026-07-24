@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { searchCommunities } from '../api'
 import { gradeColor } from '../gradeColor'
 import './HomePage.css'
@@ -96,6 +96,8 @@ export default function HomePage() {
               </ul>
             )}
           </div>
+
+          <Link to="/map" className="home-map-link mono">or explore the map →</Link>
 
           <p className="home-hint mono">
             Data: TPD + Leon County CAD calls for service · Not official crime statistics

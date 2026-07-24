@@ -5,6 +5,8 @@ from sqlalchemy import text
 from api.db import get_db
 from api.models import MapCommunity, DISCLAIMER
 
+from api.models import MapCommunity, DISCLAIMER
+
 router = APIRouter(prefix="/map", tags=["map"])
 
 
