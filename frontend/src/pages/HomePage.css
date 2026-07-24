@@ -1,0 +1,127 @@
+.home {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+
+.home-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.home-hero {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.home-wordmark {
+  font-family: var(--sans);
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.home-tagline {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--dim);
+  letter-spacing: 0.02em;
+  margin-top: -4px;
+}
+
+/* ── Search ── */
+.home-search {
+  position: relative;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.home-input {
+  width: 100%;
+  padding: 16px 20px;
+  font-family: var(--sans);
+  font-size: 16px;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.home-input:focus { border-color: var(--ink); }
+.home-input::placeholder { color: var(--dim); }
+
+.home-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0; right: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-lg);
+  list-style: none;
+  z-index: 100;
+  overflow: hidden;
+  text-align: left;
+}
+
+.home-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--rule);
+  transition: background 0.08s;
+}
+
+.home-option:last-child { border-bottom: none; }
+.home-option:hover, .home-option.active { background: var(--paper); }
+
+.opt-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.opt-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+
+.opt-kind {
+  font-size: 10px;
+  color: var(--dim);
+  text-transform: capitalize;
+  letter-spacing: 0.04em;
+}
+
+.opt-right {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.opt-grade { font-size: 18px; font-weight: 800; }
+.opt-score { font-size: 12px; color: var(--dim); }
+
+.home-hint {
+  font-size: 10px;
+  color: var(--dim);
+  opacity: 0.7;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 500px) {
+  .home-wordmark { font-size: 36px; }
+  .home-input { padding: 13px 16px; font-size: 15px; }
+}

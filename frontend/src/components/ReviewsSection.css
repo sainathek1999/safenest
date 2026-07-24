@@ -1,9 +1,4 @@
-.reviews-section {
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-md);
-  padding: 12px 14px;
-}
+.reviews-section {}
 
 .reviews-header {
   display: flex;

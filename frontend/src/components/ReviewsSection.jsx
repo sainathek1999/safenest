@@ -49,17 +49,16 @@ export default function ReviewsSection({ communityId }) {
     : null;
 
   return (
-    <section className="reviews-section" aria-labelledby="reviews-heading">
+    <div className="reviews-section">
       <div className="reviews-header">
-        <h2 id="reviews-heading" className="section-title">
-          Reviews
+        <div className="reviews-avg">
           {avgRating && (
             <span className="avg-rating">
               <StarDisplay rating={Math.round(avgRating)} size={13} />
               {avgRating} ({reviews.length})
             </span>
           )}
-        </h2>
+        </div>
         <button
           className="write-review-btn"
           onClick={() => setShowForm(v => !v)}
@@ -126,6 +125,6 @@ export default function ReviewsSection({ communityId }) {
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }
