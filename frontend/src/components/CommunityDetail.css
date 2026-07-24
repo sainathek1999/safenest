@@ -11,72 +11,75 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 14px 0;
+  padding: 10px 14px 0;
   position: sticky;
   top: 0;
   background: var(--surface);
   z-index: 10;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 10px;
 }
 
 .detail-actions { display: flex; gap: 6px; }
 
 .compare-btn {
   background: none;
-  border: 1px solid var(--primary);
-  border-radius: 6px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
   padding: 4px 10px;
-  font-size: 12px;
-  color: var(--primary);
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--dim);
   cursor: pointer;
+  transition: border-color 0.12s, color 0.12s;
 }
 
-.compare-btn:hover { background: #eff6ff; }
+.compare-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 
 .close-btn {
   background: none;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
   padding: 4px 10px;
   cursor: pointer;
-  font-size: 14px;
-  color: var(--muted);
+  font-size: 13px;
+  color: var(--dim);
   transition: background 0.1s;
 }
 
-.close-btn:hover {
-  background: #f1f5f9;
-}
+.close-btn:hover { background: var(--paper); }
 
 .detail-body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 12px 16px 24px;
+  gap: 12px;
+  padding: 14px 14px 28px;
 }
 
 .detail-status {
   padding: 24px;
-  color: var(--muted);
-  font-size: 14px;
+  color: var(--dim);
+  font-size: 13px;
+  font-family: var(--mono);
 }
 
-.detail-error {
-  color: #dc2626;
-}
+.detail-error { color: var(--grade-f); }
 
 .section-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--dim);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.1em;
   margin-bottom: 10px;
 }
 
 .chart-section {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px 16px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
 }
-

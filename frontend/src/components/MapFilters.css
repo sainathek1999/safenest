@@ -1,76 +1,79 @@
 .map-filters {
   position: absolute;
-  bottom: 28px;
+  bottom: 32px;
   left: 12px;
   z-index: 500;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
 }
 
 .filter-row {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   flex-wrap: wrap;
 }
 
 .filter-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--dim);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  width: 38px;
+  letter-spacing: 0.07em;
+  width: 36px;
   flex-shrink: 0;
 }
 
 .grade-chip {
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  border: 2px solid var(--border);
-  background: var(--bg);
-  font-size: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  font-family: var(--sans);
+  font-size: 11px;
   font-weight: 700;
-  color: var(--muted);
+  color: var(--dim);
   cursor: pointer;
-  transition: background 0.12s, color 0.12s, border-color 0.12s;
   padding: 0;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
 }
 
-.grade-chip.on { color: white; }
+.grade-chip.on { color: #fff; border-color: transparent; }
 
 .kind-chip {
-  padding: 3px 10px;
+  padding: 3px 9px;
   border-radius: 20px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  font-size: 12px;
-  color: var(--muted);
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--dim);
   cursor: pointer;
-  transition: background 0.1s, color 0.1s;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
 }
 
 .kind-chip.on {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: white;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
 }
 
 .reset-chip {
   padding: 3px 8px;
   border-radius: 20px;
-  border: 1px solid #fca5a5;
-  background: #fef2f2;
-  font-size: 11px;
-  color: #dc2626;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--dim);
   cursor: pointer;
+  transition: color 0.1s;
 }
 
-.reset-chip:hover { background: #fee2e2; }
+.reset-chip:hover { color: var(--grade-f); border-color: var(--grade-f); }

@@ -47,9 +47,8 @@ export default function App() {
       <header className="app-header" role="banner">
         <div className="header-inner">
           <div className="brand">
-            <span className="brand-icon" aria-hidden="true">🏘</span>
             <span className="brand-name">SafeNest</span>
-            <span className="brand-sub">Tallahassee</span>
+            <span className="brand-sub">Tallahassee, FL</span>
           </div>
           <SearchBar onSelect={handleSelect} onAddressSearch={handleAddressSearch} />
           {showCompare && (

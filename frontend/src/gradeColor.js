@@ -1,4 +1,4 @@
 export function gradeColor(grade) {
-  const map = { A: '#16a34a', B: '#65a30d', C: '#ca8a04', D: '#ea580c', F: '#dc2626' };
-  return map[grade] ?? '#94a3b8';
+  const map = { A: '#059669', B: '#16A34A', C: '#D97706', D: '#EA580C', F: '#DC2626' };
+  return map[grade] ?? '#94A3B8';
 }
